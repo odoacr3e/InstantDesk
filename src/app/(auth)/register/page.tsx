@@ -26,7 +26,6 @@ export default function Register() {
 
                 <form className={styles.form}>
 
-                    {/* EMAIL */}
                     <div className={styles.formGroup}>
                         <label htmlFor="email">Email</label>
 
@@ -41,7 +40,6 @@ export default function Register() {
                         />
                     </div>
 
-                    {/* PASSWORD */}
                     <div className={styles.formGroup}>
                         <label htmlFor="password">Password</label>
 
@@ -78,7 +76,6 @@ export default function Register() {
                         </div>
                     </div>
 
-                    {/* CONFERMA PASSWORD */}
                     <div className={styles.formGroup}>
                         <label htmlFor="confirmationPassword">
                             Conferma Password
@@ -117,14 +114,12 @@ export default function Register() {
                         </div>
                     </div>
 
-                    {/* ERRORE PASSWORD */}
                     {confirmPassword.length > 0 && !passwordsMatch && (
                         <p className={styles.passwordError}>
                             Le password non coincidono
                         </p>
                     )}
 
-                    {/* REGISTRAZIONE */}
                     <button
                         type="button"
                         className={styles.submitButton}
