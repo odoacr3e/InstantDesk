@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
 		const { email, inputPassword } = parse.data;
 		const hashedPassword = await bcrypt.hash(inputPassword, Number(process.env.HASH_SALT));
 		const user = await createUser(email, hashedPassword);
-		const { password, ...safeUser } = user;
+		const { password, api_key, ...safeUser } = user;
 		return NextResponse.json(
 			{ message: "Registration correctly ", user: { ...safeUser, id: safeUser.id.toString() } },
 			{ status: 200 }

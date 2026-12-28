@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
 			return NextResponse.json(
 				{ error: "Invalid email or password" }, { status: 404 }
 			);
-		const { password, ...safeUser } = user;
+		const { password, api_key, ...safeUser } = user;
 		return NextResponse.json(
 			{ message: "Login successfully verified", user: { ...safeUser, id: safeUser.id.toString() } }, { status: 200 }
 		)
