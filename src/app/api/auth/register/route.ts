@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
 		const user = await createUser(email, hashedPassword);
 		const { password, ...safeUser } = user;
 		return NextResponse.json(
-			{ message: "Registration correctly ", user: safeUser },
+			{ message: "Registration correctly ", user: { ...safeUser, id: safeUser.id.toString() } },
 			{ status: 200 }
 		)
 	} catch (error) {

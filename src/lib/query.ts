@@ -10,7 +10,7 @@ export async function createUser(email: string, password: string) {
 	const user = await prisma.users.create({
 		data: {
 			email: email,
-			password: password
+			password: String(password)
 		}
 	});
 	return user;

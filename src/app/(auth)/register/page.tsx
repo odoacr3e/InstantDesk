@@ -1,17 +1,59 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import styles from "./page.module.css";
 
 export default function Register() {
+    const router = useRouter();
+
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const [error, setError] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const passwordsMatch = password === confirmPassword;
+
+    async function handleRegister(formData: FormData) {
+        setError("");
+
+        if (!passwordsMatch) {
+            setError("Le password non coincidono");
+            return;
+        }
+
+        const email = formData.get("email");
+
+        setIsSubmitting(true);
+
+        try {
+            const res = await fetch("/api/auth/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    email,
+                    inputPassword: password,
+                    confirmPassword
+                })
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                setError(data.error || "Errore durante la registrazione");
+                return;
+            }
+
+            router.push("/login");
+        } catch {
+            setError("Impossibile contattare il server");
+        } finally {
+            setIsSubmitting(false);
+        }
+    }
 
     return (
         <main className={styles.container}>
@@ -24,7 +66,7 @@ export default function Register() {
                     </p>
                 </div>
 
-                <form className={styles.form}>
+                <form action={handleRegister} className={styles.form}>
 
                     <div className={styles.formGroup}>
                         <label htmlFor="email">Email</label>
@@ -120,11 +162,18 @@ export default function Register() {
                         </p>
                     )}
 
+                    {error && (
+                        <p className={styles.passwordError} role="alert">
+                            {error}
+                        </p>
+                    )}
+
                     <button
-                        type="button"
+                        type="submit"
                         className={styles.submitButton}
+                        disabled={isSubmitting}
                     >
-                        Crea account
+                        {isSubmitting ? "Creazione in corso..." : "Crea account"}
                     </button>
 
                 </form>
