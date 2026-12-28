@@ -193,11 +193,11 @@ export type usersGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 
 export type UsersGroupByOutputType = {
   id: bigint
-  nome: string
-  cognome: string
+  nome: string | null
+  cognome: string | null
   api_key: string | null
   email: string
-  agent_type: string
+  agent_type: string | null
   password: string
   _count: UsersCountAggregateOutputType | null
   _avg: UsersAvgAggregateOutputType | null
@@ -226,21 +226,21 @@ export type usersWhereInput = {
   OR?: Prisma.usersWhereInput[]
   NOT?: Prisma.usersWhereInput | Prisma.usersWhereInput[]
   id?: Prisma.BigIntFilter<"users"> | bigint | number
-  nome?: Prisma.StringFilter<"users"> | string
-  cognome?: Prisma.StringFilter<"users"> | string
+  nome?: Prisma.StringNullableFilter<"users"> | string | null
+  cognome?: Prisma.StringNullableFilter<"users"> | string | null
   api_key?: Prisma.StringNullableFilter<"users"> | string | null
   email?: Prisma.StringFilter<"users"> | string
-  agent_type?: Prisma.StringFilter<"users"> | string
+  agent_type?: Prisma.StringNullableFilter<"users"> | string | null
   password?: Prisma.StringFilter<"users"> | string
 }
 
 export type usersOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  nome?: Prisma.SortOrder
-  cognome?: Prisma.SortOrder
+  nome?: Prisma.SortOrderInput | Prisma.SortOrder
+  cognome?: Prisma.SortOrderInput | Prisma.SortOrder
   api_key?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrder
-  agent_type?: Prisma.SortOrder
+  agent_type?: Prisma.SortOrderInput | Prisma.SortOrder
   password?: Prisma.SortOrder
 }
 
@@ -250,20 +250,20 @@ export type usersWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.usersWhereInput | Prisma.usersWhereInput[]
   OR?: Prisma.usersWhereInput[]
   NOT?: Prisma.usersWhereInput | Prisma.usersWhereInput[]
-  nome?: Prisma.StringFilter<"users"> | string
-  cognome?: Prisma.StringFilter<"users"> | string
+  nome?: Prisma.StringNullableFilter<"users"> | string | null
+  cognome?: Prisma.StringNullableFilter<"users"> | string | null
   api_key?: Prisma.StringNullableFilter<"users"> | string | null
-  agent_type?: Prisma.StringFilter<"users"> | string
+  agent_type?: Prisma.StringNullableFilter<"users"> | string | null
   password?: Prisma.StringFilter<"users"> | string
 }, "id" | "email">
 
 export type usersOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  nome?: Prisma.SortOrder
-  cognome?: Prisma.SortOrder
+  nome?: Prisma.SortOrderInput | Prisma.SortOrder
+  cognome?: Prisma.SortOrderInput | Prisma.SortOrder
   api_key?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrder
-  agent_type?: Prisma.SortOrder
+  agent_type?: Prisma.SortOrderInput | Prisma.SortOrder
   password?: Prisma.SortOrder
   _count?: Prisma.usersCountOrderByAggregateInput
   _avg?: Prisma.usersAvgOrderByAggregateInput
@@ -277,81 +277,81 @@ export type usersScalarWhereWithAggregatesInput = {
   OR?: Prisma.usersScalarWhereWithAggregatesInput[]
   NOT?: Prisma.usersScalarWhereWithAggregatesInput | Prisma.usersScalarWhereWithAggregatesInput[]
   id?: Prisma.BigIntWithAggregatesFilter<"users"> | bigint | number
-  nome?: Prisma.StringWithAggregatesFilter<"users"> | string
-  cognome?: Prisma.StringWithAggregatesFilter<"users"> | string
+  nome?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
+  cognome?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
   api_key?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
   email?: Prisma.StringWithAggregatesFilter<"users"> | string
-  agent_type?: Prisma.StringWithAggregatesFilter<"users"> | string
+  agent_type?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
   password?: Prisma.StringWithAggregatesFilter<"users"> | string
 }
 
 export type usersCreateInput = {
   id?: bigint | number
-  nome: string
-  cognome: string
+  nome?: string | null
+  cognome?: string | null
   api_key?: string | null
   email: string
-  agent_type?: string
+  agent_type?: string | null
   password: string
 }
 
 export type usersUncheckedCreateInput = {
   id?: bigint | number
-  nome: string
-  cognome: string
+  nome?: string | null
+  cognome?: string | null
   api_key?: string | null
   email: string
-  agent_type?: string
+  agent_type?: string | null
   password: string
 }
 
 export type usersUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  nome?: Prisma.StringFieldUpdateOperationsInput | string
-  cognome?: Prisma.StringFieldUpdateOperationsInput | string
+  nome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cognome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   api_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  agent_type?: Prisma.StringFieldUpdateOperationsInput | string
+  agent_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type usersUncheckedUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  nome?: Prisma.StringFieldUpdateOperationsInput | string
-  cognome?: Prisma.StringFieldUpdateOperationsInput | string
+  nome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cognome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   api_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  agent_type?: Prisma.StringFieldUpdateOperationsInput | string
+  agent_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type usersCreateManyInput = {
   id?: bigint | number
-  nome: string
-  cognome: string
+  nome?: string | null
+  cognome?: string | null
   api_key?: string | null
   email: string
-  agent_type?: string
+  agent_type?: string | null
   password: string
 }
 
 export type usersUpdateManyMutationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  nome?: Prisma.StringFieldUpdateOperationsInput | string
-  cognome?: Prisma.StringFieldUpdateOperationsInput | string
+  nome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cognome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   api_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  agent_type?: Prisma.StringFieldUpdateOperationsInput | string
+  agent_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type usersUncheckedUpdateManyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  nome?: Prisma.StringFieldUpdateOperationsInput | string
-  cognome?: Prisma.StringFieldUpdateOperationsInput | string
+  nome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cognome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   api_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  agent_type?: Prisma.StringFieldUpdateOperationsInput | string
+  agent_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -401,12 +401,12 @@ export type BigIntFieldUpdateOperationsInput = {
   divide?: bigint | number
 }
 
-export type StringFieldUpdateOperationsInput = {
-  set?: string
-}
-
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
+}
+
+export type StringFieldUpdateOperationsInput = {
+  set?: string
 }
 
 
@@ -458,11 +458,11 @@ export type $usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
-    nome: string
-    cognome: string
+    nome: string | null
+    cognome: string | null
     api_key: string | null
     email: string
-    agent_type: string
+    agent_type: string | null
     password: string
   }, ExtArgs["result"]["users"]>
   composites: {}

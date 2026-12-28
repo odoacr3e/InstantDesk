@@ -1,5 +1,5 @@
 
-import { userLogin } from "@/lib/query";
+import { getUserByEmail } from "@/lib/query";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 
@@ -9,9 +9,9 @@ export async function POST(req: NextRequest) {
 		const { email, inputPassword } = await req.json();
 		if (!email || !inputPassword)
 			return NextResponse.json(
-				{ error: "Invalid email or password fields" }, { status: 400 }
+				{ error: "Empty fields in login form" }, { status: 400 }
 			);
-		const user = await userLogin(email, inputPassword);
+		const user = await getUserByEmail(email, inputPassword);
 		if (!user/*  || !(await bcrypt.compare(inputPassword, user.password)) */)
 			return NextResponse.json(
 				{ error: "Invalid email or password" }, { status: 404 }
