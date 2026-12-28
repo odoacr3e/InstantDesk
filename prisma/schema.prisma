@@ -1,0 +1,19 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model users {
+  id         BigInt  @id @default(autoincrement())
+  nome       String  @db.VarChar(100)
+  cognome    String  @db.VarChar(100)
+  api_key    String?
+  email      String  @unique @db.VarChar(255)
+  agent_type String  @default(dbgenerated("false")) @db.VarChar(200)
+  password   String
+}
