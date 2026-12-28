@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { registerSchema } from "@/lib/validator";
 import bcrypt from "bcryptjs";
-import { createUser, getUserByEmail } from "@/lib/query";
+import { createUser } from "@/lib/query";
 import { Prisma } from "../../../../../generated/prisma/client";
 
 
