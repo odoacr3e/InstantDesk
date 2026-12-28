@@ -13,7 +13,7 @@ model users {
   nome       String  @db.VarChar(100)
   cognome    String  @db.VarChar(100)
   api_key    String?
-  email      String  @unique @db.VarChar(255)
+  email      String  @unique(map: "users_email_unique") @db.VarChar(255)
   agent_type String  @default(dbgenerated("false")) @db.VarChar(200)
   password   String
 }

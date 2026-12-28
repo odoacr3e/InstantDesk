@@ -7,8 +7,30 @@ import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 
 export default function Login() {
+    const [error, setError] = useState("");
 	const [showPassword, setShowPassword] = useState(false);
 	const [password, setPassword] = useState("");
+
+    async function handleLogin(formData: FormData) {
+        setError("");
+        const email = formData.get("email");
+        const inputPassword = formData.get("password");
+        try {
+            const res = await fetch("/api/auth/login", {
+                method: 'POST',
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, inputPassword })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                setError(data.error || "Error while login");
+                return;
+            }
+            console.log("Login riuscito:", data.user);
+        } catch (error) {
+            setError("Server error");
+        }
+    }
 
 	return (
         <main className={styles.container}>
@@ -21,7 +43,7 @@ export default function Login() {
                     </p>
                 </div>
 
-                <form className={styles.form}>
+                <form action={handleLogin} className={styles.form}>
 
                     <div className={styles.formGroup}>
                         <label htmlFor="email">Email</label>
@@ -47,7 +69,6 @@ export default function Login() {
                                 name="password"
                                 placeholder="Inserisci la password"
                                 autoComplete="new-password"
-                                minLength={8}
                                 required
                                 className={styles.input}
                                 value={password}
@@ -74,7 +95,7 @@ export default function Login() {
                     </div>
 
                     <button
-                        type="button"
+                        type="submit"
                         className={styles.submitButton}
                     >
                         Accedi
