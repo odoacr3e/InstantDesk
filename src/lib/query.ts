@@ -2,6 +2,43 @@
 import { cache } from "react";
 import { prisma } from "./prisma";
 import { checkJwt } from "./auth";
+import { decrypt, encrypt } from "./encryption";
+
+type FreshdeskAgentData = {
+    id: number;
+    name: string;
+    type: string;
+};
+
+export async function connectFreshdeskAgent(
+    userId: number,
+    apiKey: string,
+    agent: FreshdeskAgentData
+) {
+
+    const nameParts = agent.name.trim().split(/\s+/);
+
+    const nome = nameParts.shift() || null;
+    const cognome = nameParts.join(" ") || null;
+
+    return prisma.users.update({
+        where: {
+            id: BigInt(userId)
+        },
+        data: {
+            nome,
+            cognome,
+            agent_type: agent.type,
+            freshdesk_agent_id: BigInt(agent.id),
+            api_key: encrypt(apiKey)
+        },
+        select: {
+            nome: true,
+            cognome: true,
+            agent_type: true
+        }
+    });
+}
 
 export async function getUserByEmail(email: string, password: string) {
 	const user = await prisma.users.findUnique({ where: { email: String(email) } });
@@ -19,19 +56,45 @@ export async function createUser(email: string, password: string) {
 }
 
 export async function addApiKey(user_id: number, api_key: string) {
-	const user = await prisma.users.update({
-		data: { api_key: api_key},
-		where: { id: user_id}
-	});
-	return user;
+    const encryptedKey = encrypt(api_key);
+    await prisma.users.update({
+        data: {
+            api_key: encryptedKey
+        },
+        where: {
+            id: user_id
+        },
+        select: {
+            id: true
+        }
+    });
+    return true;
+}
+
+export async function hasApiKey(user_id: number): Promise<boolean> {
+    const user = await prisma.users.findUnique({
+        select: {
+            api_key: true
+        },
+        where: {
+            id: user_id
+        }
+    });
+    return Boolean(user?.api_key);
 }
 
 export async function getApiKey(user_id: number) {
-	const key = await prisma.users.findFirst({
-		select: { api_key: true },
-		where: { id: user_id }
-	});
-	return key?.api_key;
+    const user = await prisma.users.findUnique({
+        select: {
+            api_key: true
+        },
+        where: {
+            id: user_id
+        }
+    });
+    if (!user?.api_key)
+        return null;
+    return decrypt(user.api_key);
 }
 
 export const getCurrentUser = cache(async () => {
@@ -40,6 +103,7 @@ export const getCurrentUser = cache(async () => {
 		return null;
 	const user = await prisma.users.findUnique({
 		select: {
+			id: true,
 			nome: true,
 			cognome: true,
 			email: true,

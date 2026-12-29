@@ -1,15 +1,16 @@
 import Link from "next/link";
 import styles from "./navbar.module.css";
-import { getCurrentUser } from "@/lib/query";
+import { getApiKey, getCurrentUser } from "@/lib/query";
 import { redirect } from "next/navigation";
 import NavLinks from "./navlink";
+import UserMenu from "../usermenu/usermenu";
 
 export default async function Navbar() {
     const user = await getCurrentUser();
     if (!user)
         redirect("/login");
 
-    const initial = user.email.charAt(0).toUpperCase();
+    const apiKey = await getApiKey(Number(user.id));
 
     return (
         <header className={styles.navbar}>
@@ -17,12 +18,12 @@ export default async function Navbar() {
                 InstantDesk
             </Link>
             <NavLinks/>
-            <div className={styles.user}>
-                <span className={styles.email}>{user.email}</span>
-                <span className={styles.avatar} aria-hidden="true">
-                    {initial}
-                </span>
-            </div>
+            <UserMenu
+                email={user.email}
+                nome={user.nome}
+                cognome={user.cognome}
+                apiKey={apiKey}
+            />
         </header>
     );
 }
