@@ -1,7 +1,16 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { UserRound, KeyRound, ChevronDown, Settings, Eye, EyeOff } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+    UserRound,
+    KeyRound,
+    ChevronDown,
+    Settings,
+    Eye,
+    EyeOff,
+    LogOut
+} from "lucide-react";
 import styles from "./usermenu.module.css";
 
 type UserMenuProps = {
@@ -40,7 +49,11 @@ export default function UserMenu({
     apiKey
 }: UserMenuProps) {
 
+    const router = useRouter();
+
     const [isOpen, setIsOpen] = useState(false);
+    const [loggingOut, setLoggingOut] = useState(false);
+
     const menuRef = useRef<HTMLDivElement>(null);
 
     const initial = email.charAt(0).toUpperCase();
@@ -70,6 +83,20 @@ export default function UserMenu({
             document.removeEventListener("keydown", handleEscape);
         };
     }, []);
+
+    async function handleLogout() {
+        setLoggingOut(true);
+
+        try {
+            const res = await fetch("/api/auth/logout", { method: "POST" });
+            if (!res.ok) throw new Error();
+
+            router.replace("/login");
+            router.refresh();
+        } catch {
+            setLoggingOut(false);
+        }
+    }
 
     return (
         <div className={styles.wrapper} ref={menuRef}>
@@ -145,6 +172,19 @@ export default function UserMenu({
                             </span>
                         )}
                     </div>
+
+                    <div className={styles.divider} />
+
+                    {/* Logout */}
+                    <button
+                        type="button"
+                        className={styles.logoutButton}
+                        onClick={handleLogout}
+                        disabled={loggingOut}
+                    >
+                        <LogOut size={16} />
+                        <span>{loggingOut ? "Uscita in corso..." : "Esci"}</span>
+                    </button>
 
                 </div>
             )}

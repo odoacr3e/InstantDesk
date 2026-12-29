@@ -13,14 +13,14 @@ export async function POST(req: NextRequest) {
 				{ error: "Empty fields in login form" }, { status: 400 }
 			);
 		const user = await getUserByEmail(email, inputPassword);
-		if (!user/*  || !(await bcrypt.compare(inputPassword, user.password)) */)
+		if (!user || !(await bcrypt.compare(inputPassword, user.password)))
 			return NextResponse.json(
 				{ error: "Invalid email or password" }, { status: 404 }
 			);
-		await createJwt({id: Number(user.id)});
-		const { password, api_key, ...safeUser } = user;
+		await createJwt({ id: Number(user.id) });
+		const { password, api_key, freshdesk_agent_id, ...safeUser } = user;
 		return NextResponse.json(
-			{ message: "Login successfully verified", user: { ...safeUser, id: safeUser.id.toString() } }, { status: 200 }
+			{ message: "Login successfully verified", user: { ...safeUser, id: Number(safeUser.id) } }, { status: 200 }
 		)
 	} catch (error) {
 		console.error(`Error: ${error}`);
