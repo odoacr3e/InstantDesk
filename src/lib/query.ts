@@ -15,3 +15,19 @@ export async function createUser(email: string, password: string) {
 	});
 	return user;
 }
+
+export async function addApiKey(user_id: number, api_key: string) {
+	const user = await prisma.users.update({
+		data: { api_key: api_key},
+		where: { id: user_id}
+	});
+	return user;
+}
+
+export async function getApiKey(user_id: number) {
+	const key = await prisma.users.findFirst({
+		select: { api_key: true },
+		where: { id: user_id }
+	});
+	return key?.api_key;
+}

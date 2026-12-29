@@ -5,11 +5,13 @@ import Link from "next/link";
 import styles from "./page.module.css";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function Login() {
     const [error, setError] = useState("");
 	const [showPassword, setShowPassword] = useState(false);
 	const [password, setPassword] = useState("");
+    const router = useRouter();
 
     async function handleLogin(formData: FormData) {
         setError("");
@@ -26,7 +28,9 @@ export default function Login() {
                 setError(data.error || "Error while login");
                 return;
             }
-            console.log("Login riuscito:", data.user);
+            router.replace("/");
+            router.refresh();
+            return ;
         } catch (error) {
             setError("Server error");
         }
