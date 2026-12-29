@@ -47,7 +47,7 @@ export default function Register() {
                 return;
             }
 
-            router.push("/login");
+            router.push("/");
         } catch {
             setError("Impossibile contattare il server");
         } finally {

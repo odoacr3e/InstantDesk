@@ -4,6 +4,7 @@ import { registerSchema } from "@/lib/validator";
 import bcrypt from "bcryptjs";
 import { createUser } from "@/lib/query";
 import { Prisma } from "../../../../../generated/prisma/client";
+import { createJwt } from "@/lib/auth";
 
 
 export async function POST(req: NextRequest) {
@@ -18,6 +19,7 @@ export async function POST(req: NextRequest) {
 		const { email, inputPassword } = parse.data;
 		const hashedPassword = await bcrypt.hash(inputPassword, Number(process.env.HASH_SALT));
 		const user = await createUser(email, hashedPassword);
+		await createJwt({id: Number(user.id)});
 		const { password, api_key, ...safeUser } = user;
 		return NextResponse.json(
 			{ message: "Registration correctly ", user: { ...safeUser, id: safeUser.id.toString() } },
