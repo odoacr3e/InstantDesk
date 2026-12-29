@@ -28,10 +28,12 @@ export type AggregateUsers = {
 
 export type UsersAvgAggregateOutputType = {
   id: number | null
+  freshdesk_agent_id: number | null
 }
 
 export type UsersSumAggregateOutputType = {
   id: bigint | null
+  freshdesk_agent_id: bigint | null
 }
 
 export type UsersMinAggregateOutputType = {
@@ -42,6 +44,7 @@ export type UsersMinAggregateOutputType = {
   email: string | null
   agent_type: string | null
   password: string | null
+  freshdesk_agent_id: bigint | null
 }
 
 export type UsersMaxAggregateOutputType = {
@@ -52,6 +55,7 @@ export type UsersMaxAggregateOutputType = {
   email: string | null
   agent_type: string | null
   password: string | null
+  freshdesk_agent_id: bigint | null
 }
 
 export type UsersCountAggregateOutputType = {
@@ -62,16 +66,19 @@ export type UsersCountAggregateOutputType = {
   email: number
   agent_type: number
   password: number
+  freshdesk_agent_id: number
   _all: number
 }
 
 
 export type UsersAvgAggregateInputType = {
   id?: true
+  freshdesk_agent_id?: true
 }
 
 export type UsersSumAggregateInputType = {
   id?: true
+  freshdesk_agent_id?: true
 }
 
 export type UsersMinAggregateInputType = {
@@ -82,6 +89,7 @@ export type UsersMinAggregateInputType = {
   email?: true
   agent_type?: true
   password?: true
+  freshdesk_agent_id?: true
 }
 
 export type UsersMaxAggregateInputType = {
@@ -92,6 +100,7 @@ export type UsersMaxAggregateInputType = {
   email?: true
   agent_type?: true
   password?: true
+  freshdesk_agent_id?: true
 }
 
 export type UsersCountAggregateInputType = {
@@ -102,6 +111,7 @@ export type UsersCountAggregateInputType = {
   email?: true
   agent_type?: true
   password?: true
+  freshdesk_agent_id?: true
   _all?: true
 }
 
@@ -199,6 +209,7 @@ export type UsersGroupByOutputType = {
   email: string
   agent_type: string | null
   password: string
+  freshdesk_agent_id: bigint | null
   _count: UsersCountAggregateOutputType | null
   _avg: UsersAvgAggregateOutputType | null
   _sum: UsersSumAggregateOutputType | null
@@ -232,6 +243,7 @@ export type usersWhereInput = {
   email?: Prisma.StringFilter<"users"> | string
   agent_type?: Prisma.StringNullableFilter<"users"> | string | null
   password?: Prisma.StringFilter<"users"> | string
+  freshdesk_agent_id?: Prisma.BigIntNullableFilter<"users"> | bigint | number | null
 }
 
 export type usersOrderByWithRelationInput = {
@@ -242,6 +254,7 @@ export type usersOrderByWithRelationInput = {
   email?: Prisma.SortOrder
   agent_type?: Prisma.SortOrderInput | Prisma.SortOrder
   password?: Prisma.SortOrder
+  freshdesk_agent_id?: Prisma.SortOrderInput | Prisma.SortOrder
 }
 
 export type usersWhereUniqueInput = Prisma.AtLeast<{
@@ -255,6 +268,7 @@ export type usersWhereUniqueInput = Prisma.AtLeast<{
   api_key?: Prisma.StringNullableFilter<"users"> | string | null
   agent_type?: Prisma.StringNullableFilter<"users"> | string | null
   password?: Prisma.StringFilter<"users"> | string
+  freshdesk_agent_id?: Prisma.BigIntNullableFilter<"users"> | bigint | number | null
 }, "id" | "email">
 
 export type usersOrderByWithAggregationInput = {
@@ -265,6 +279,7 @@ export type usersOrderByWithAggregationInput = {
   email?: Prisma.SortOrder
   agent_type?: Prisma.SortOrderInput | Prisma.SortOrder
   password?: Prisma.SortOrder
+  freshdesk_agent_id?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.usersCountOrderByAggregateInput
   _avg?: Prisma.usersAvgOrderByAggregateInput
   _max?: Prisma.usersMaxOrderByAggregateInput
@@ -283,6 +298,7 @@ export type usersScalarWhereWithAggregatesInput = {
   email?: Prisma.StringWithAggregatesFilter<"users"> | string
   agent_type?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
   password?: Prisma.StringWithAggregatesFilter<"users"> | string
+  freshdesk_agent_id?: Prisma.BigIntNullableWithAggregatesFilter<"users"> | bigint | number | null
 }
 
 export type usersCreateInput = {
@@ -293,6 +309,7 @@ export type usersCreateInput = {
   email: string
   agent_type?: string | null
   password: string
+  freshdesk_agent_id?: bigint | number | null
 }
 
 export type usersUncheckedCreateInput = {
@@ -303,6 +320,7 @@ export type usersUncheckedCreateInput = {
   email: string
   agent_type?: string | null
   password: string
+  freshdesk_agent_id?: bigint | number | null
 }
 
 export type usersUpdateInput = {
@@ -313,6 +331,7 @@ export type usersUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   agent_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.StringFieldUpdateOperationsInput | string
+  freshdesk_agent_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
 }
 
 export type usersUncheckedUpdateInput = {
@@ -323,6 +342,7 @@ export type usersUncheckedUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   agent_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.StringFieldUpdateOperationsInput | string
+  freshdesk_agent_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
 }
 
 export type usersCreateManyInput = {
@@ -333,6 +353,7 @@ export type usersCreateManyInput = {
   email: string
   agent_type?: string | null
   password: string
+  freshdesk_agent_id?: bigint | number | null
 }
 
 export type usersUpdateManyMutationInput = {
@@ -343,6 +364,7 @@ export type usersUpdateManyMutationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   agent_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.StringFieldUpdateOperationsInput | string
+  freshdesk_agent_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
 }
 
 export type usersUncheckedUpdateManyInput = {
@@ -353,6 +375,7 @@ export type usersUncheckedUpdateManyInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   agent_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.StringFieldUpdateOperationsInput | string
+  freshdesk_agent_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
 }
 
 export type usersCountOrderByAggregateInput = {
@@ -363,10 +386,12 @@ export type usersCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   agent_type?: Prisma.SortOrder
   password?: Prisma.SortOrder
+  freshdesk_agent_id?: Prisma.SortOrder
 }
 
 export type usersAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  freshdesk_agent_id?: Prisma.SortOrder
 }
 
 export type usersMaxOrderByAggregateInput = {
@@ -377,6 +402,7 @@ export type usersMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   agent_type?: Prisma.SortOrder
   password?: Prisma.SortOrder
+  freshdesk_agent_id?: Prisma.SortOrder
 }
 
 export type usersMinOrderByAggregateInput = {
@@ -387,10 +413,12 @@ export type usersMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   agent_type?: Prisma.SortOrder
   password?: Prisma.SortOrder
+  freshdesk_agent_id?: Prisma.SortOrder
 }
 
 export type usersSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  freshdesk_agent_id?: Prisma.SortOrder
 }
 
 export type BigIntFieldUpdateOperationsInput = {
@@ -409,6 +437,14 @@ export type StringFieldUpdateOperationsInput = {
   set?: string
 }
 
+export type NullableBigIntFieldUpdateOperationsInput = {
+  set?: bigint | number | null
+  increment?: bigint | number
+  decrement?: bigint | number
+  multiply?: bigint | number
+  divide?: bigint | number
+}
+
 
 
 export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -419,6 +455,7 @@ export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   email?: boolean
   agent_type?: boolean
   password?: boolean
+  freshdesk_agent_id?: boolean
 }, ExtArgs["result"]["users"]>
 
 export type usersSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -429,6 +466,7 @@ export type usersSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   email?: boolean
   agent_type?: boolean
   password?: boolean
+  freshdesk_agent_id?: boolean
 }, ExtArgs["result"]["users"]>
 
 export type usersSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -439,6 +477,7 @@ export type usersSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   email?: boolean
   agent_type?: boolean
   password?: boolean
+  freshdesk_agent_id?: boolean
 }, ExtArgs["result"]["users"]>
 
 export type usersSelectScalar = {
@@ -449,9 +488,10 @@ export type usersSelectScalar = {
   email?: boolean
   agent_type?: boolean
   password?: boolean
+  freshdesk_agent_id?: boolean
 }
 
-export type usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nome" | "cognome" | "api_key" | "email" | "agent_type" | "password", ExtArgs["result"]["users"]>
+export type usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nome" | "cognome" | "api_key" | "email" | "agent_type" | "password" | "freshdesk_agent_id", ExtArgs["result"]["users"]>
 
 export type $usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "users"
@@ -464,6 +504,7 @@ export type $usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     email: string
     agent_type: string | null
     password: string
+    freshdesk_agent_id: bigint | null
   }, ExtArgs["result"]["users"]>
   composites: {}
 }
@@ -894,6 +935,7 @@ export interface usersFieldRefs {
   readonly email: Prisma.FieldRef<"users", 'String'>
   readonly agent_type: Prisma.FieldRef<"users", 'String'>
   readonly password: Prisma.FieldRef<"users", 'String'>
+  readonly freshdesk_agent_id: Prisma.FieldRef<"users", 'BigInt'>
 }
     
 

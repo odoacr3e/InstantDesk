@@ -7,10 +7,8 @@ export default function ProtectedLayout({
     children: React.ReactNode;
 }) {
     return (
-        <Suspense fallback={<div>Caricamento...</div>}>
-            <ProtectedContent>
-                {children}
-            </ProtectedContent>
+        <Suspense fallback={null}>
+            <ProtectedContent>{children}</ProtectedContent>
         </Suspense>
     );
 }

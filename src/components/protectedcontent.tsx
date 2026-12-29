@@ -10,19 +10,17 @@ export default async function ProtectedContent({
 }: {
     children: React.ReactNode;
 }) {
-    // Verifica autenticazione
     const auth = await checkJwt();
 
-    if (!auth.ok) {
+    if (!auth.ok)
         redirect("/login");
-    }
 
-    // Verifica configurazione Freshdesk
     const configured = await hasApiKey(auth.user.id);
 
-    if (!configured) {
-        return <ApiKeyModal />;
-    }
-
-    return <>{children}</>;
+    return (
+        <>
+            {children}
+            {!configured && <ApiKeyModal />}
+        </>
+    );
 }

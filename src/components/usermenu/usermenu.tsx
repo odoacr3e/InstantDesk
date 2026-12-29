@@ -1,8 +1,7 @@
-
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { UserRound, KeyRound, ChevronDown, Settings } from "lucide-react";
+import { UserRound, KeyRound, ChevronDown, Settings, Eye, EyeOff } from "lucide-react";
 import styles from "./usermenu.module.css";
 
 type UserMenuProps = {
@@ -12,6 +11,28 @@ type UserMenuProps = {
     apiKey?: string | null;
 };
 
+function ApiKeyField({ apiKey }: { apiKey: string }) {
+    const [visible, setVisible] = useState(false);
+
+    return (
+        <div className={styles.apiField}>
+            <span className={styles.apiValue}>
+                {visible ? apiKey : "•".repeat(20)}
+            </span>
+
+            <button
+                type="button"
+                className={styles.eyeButton}
+                onClick={() => setVisible(!visible)}
+                aria-label={visible ? "Nascondi chiave API" : "Mostra chiave API"}
+                aria-pressed={visible}
+            >
+                {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+        </div>
+    );
+}
+
 export default function UserMenu({
     email,
     nome,
@@ -20,14 +41,11 @@ export default function UserMenu({
 }: UserMenuProps) {
 
     const [isOpen, setIsOpen] = useState(false);
-    const [isEditing, setIsEditing] = useState(false);
-    const [newApiKey, setNewApiKey] = useState("");
-
     const menuRef = useRef<HTMLDivElement>(null);
 
     const initial = email.charAt(0).toUpperCase();
 
-    // Chiude il menu cliccando fuori
+    // Chiude il menu cliccando fuori o premendo Esc
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
             if (
@@ -65,43 +83,30 @@ export default function UserMenu({
                 aria-haspopup="true"
                 aria-controls="user-dropdown"
             >
-                <span className={styles.triggerEmail}>
-                    {email}
-                </span>
+                <span className={styles.triggerEmail}>{email}</span>
 
-                <span className={styles.avatar}>
-                    {initial}
-                </span>
+                <span className={styles.avatar}>{initial}</span>
 
                 <ChevronDown
                     size={15}
-                    className={`${styles.chevron} ${
-                        isOpen ? styles.rotated : ""
-                    }`}
+                    className={`${styles.chevron} ${isOpen ? styles.rotated : ""}`}
                 />
             </button>
 
             {/* Dropdown */}
             {isOpen && (
-                <div
-                    id="user-dropdown"
-                    className={styles.dropdown}
-                >
+                <div id="user-dropdown" className={styles.dropdown}>
 
                     {/* Profilo */}
                     <div className={styles.profile}>
-                        <span className={styles.profileAvatar}>
-                            {initial}
-                        </span>
+                        <span className={styles.profileAvatar}>{initial}</span>
 
                         <div className={styles.profileInfo}>
                             <span className={styles.name}>
-                                {[nome, cognome].filter(Boolean).join(" ") || "Utente " }
+                                {[nome, cognome].filter(Boolean).join(" ") || "Utente"}
                             </span>
 
-                            <span className={styles.profileEmail}>
-                                {email}
-                            </span>
+                            <span className={styles.profileEmail}>{email}</span>
                         </div>
                     </div>
 
@@ -126,57 +131,20 @@ export default function UserMenu({
                         <span>Chiave API Freshdesk</span>
                     </div>
 
-                    {apiKey ? (
-                        <div className={styles.apiSection}>
-                            <span className={styles.apiStatus}>
-                                Chiave configurata
+                    <div className={styles.apiSection}>
+                        {apiKey ? (
+                            <>
+                                <span className={styles.apiStatus}>
+                                    Chiave configurata
+                                </span>
+                                <ApiKeyField apiKey={apiKey} />
+                            </>
+                        ) : (
+                            <span className={styles.apiMissing}>
+                                Nessuna chiave configurata
                             </span>
-
-                            <input
-                                type="password"
-                                value={apiKey}
-                                readOnly
-                                aria-label="Chiave API configurata"
-                                className={styles.apiInput}
-                            />
-                        </div>
-                    ) : (
-                        <div className={styles.apiSection}>
-
-                            {!isEditing ? (
-                                <button
-                                    type="button"
-                                    className={styles.insertButton}
-                                    onClick={() => setIsEditing(true)}
-                                >
-                                    <KeyRound size={15} />
-                                    Inserisci
-                                </button>
-                            ) : (
-                                <div className={styles.editSection}>
-                                    <input
-                                        type="password"
-                                        placeholder="Inserisci API Key"
-                                        value={newApiKey}
-                                        onChange={(e) =>
-                                            setNewApiKey(e.target.value)
-                                        }
-                                        className={styles.apiInput}
-                                        aria-label="Nuova chiave API"
-                                    />
-
-                                    <button
-                                        type="button"
-                                        className={styles.saveButton}
-                                        disabled={!newApiKey.trim()}
-                                    >
-                                        Salva
-                                    </button>
-                                </div>
-                            )}
-
-                        </div>
-                    )}
+                        )}
+                    </div>
 
                 </div>
             )}

@@ -77,7 +77,8 @@ export const UsersScalarFieldEnum = {
   api_key: 'api_key',
   email: 'email',
   agent_type: 'agent_type',
-  password: 'password'
+  password: 'password',
+  freshdesk_agent_id: 'freshdesk_agent_id'
 } as const
 
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
