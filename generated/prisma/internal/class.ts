@@ -20,7 +20,7 @@ const config: runtime.GetPrismaClientConfig = {
   "clientVersion": "7.10.1",
   "engineVersion": "d1b3f377ca835d73fd50954a5e22128b9ebdd6b8",
   "activeProvider": "postgresql",
-  "inlineSchema": "generator client {\n  provider = \"prisma-client\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\n/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.\nmodel users {\n  id         BigInt  @id @default(autoincrement())\n  nome       String? @db.VarChar(100)\n  cognome    String? @db.VarChar(100)\n  api_key    String?\n  email      String  @unique(map: \"users_email_unique\") @db.VarChar(255)\n  agent_type String? @default(dbgenerated(\"false\")) @db.VarChar(200)\n  password   String\n}\n",
+  "inlineSchema": "generator client {\n  provider = \"prisma-client\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\n/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.\nmodel users {\n  id         BigInt  @id @default(autoincrement())\n  nome       String? @db.VarChar(100)\n  cognome    String? @db.VarChar(100)\n  api_key    String?\n  email      String  @unique(map: \"users_email_unique\") @db.VarChar(255)\n  agent_type String? @db.VarChar(200)\n  password   String\n}\n",
   "runtimeDataModel": {
     "models": {},
     "enums": {},

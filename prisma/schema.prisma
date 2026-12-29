@@ -14,6 +14,6 @@ model users {
   cognome    String? @db.VarChar(100)
   api_key    String?
   email      String  @unique(map: "users_email_unique") @db.VarChar(255)
-  agent_type String? @default(dbgenerated("false")) @db.VarChar(200)
+  agent_type String? @db.VarChar(200)
   password   String
 }
