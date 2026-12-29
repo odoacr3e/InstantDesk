@@ -1,5 +1,5 @@
 
-"import server-only"
+import "server-only"
 
 import jwt, { JwtPayload } from "jsonwebtoken";
 import ms, { StringValue } from "ms";
@@ -25,7 +25,7 @@ export const cookiesOpt = {
 }
 
 export type AuthUser = {
-    id_user: number
+    id: number
 };
 
 export type AuthPayload = JwtPayload & AuthUser;
@@ -44,23 +44,17 @@ function hash(value: string) {
     return createHash("sha256").update(value).digest("hex");
 }
 
-export async function checkJwt(): Promise<CheckResult> {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("jwt_token")?.value;
-
+export async function verifyToken(token?: string): Promise<CheckResult> {
     if (!token)
         return { ok: false, status: 401, error: "Token not found" };
 
-    // checking blacklist (logout)
     if (await redis.get(`blacklist:${hash(token)}`))
         return { ok: false, status: 401, error: "User not authorized" };
 
     try {
-        const decoded = jwt.verify(token, JWT_SECRET!, {
-            algorithms: ["HS256"],
-        });
+        const decoded = jwt.verify(token, JWT_SECRET!, { algorithms: ["HS256"] });
 
-        if (typeof decoded === "string" || typeof decoded.id_user !== "number")
+        if (typeof decoded === "string" || typeof decoded.id !== "number")
             return { ok: false, status: 403, error: "Invalid token" };
 
         return { ok: true, user: decoded as AuthPayload };
@@ -68,7 +62,12 @@ export async function checkJwt(): Promise<CheckResult> {
         if (error instanceof jwt.TokenExpiredError)
             return { ok: false, status: 401, error: "Token expired" };
         return { ok: false, status: 403, error: "Invalid token" };
-	}
+    }
+}
+
+export async function checkJwt(): Promise<CheckResult> {
+    const cookieStore = await cookies();
+    return verifyToken(cookieStore.get("jwt_token")?.value);
 }
 
 type AuthedHandler<C> = (req: NextRequest, ctx: C, user: AuthPayload) => Promise<Response>;
@@ -84,7 +83,7 @@ export function withAuth<C = unknown>(handler: AuthedHandler<C>) {
 // Da chiamare SOLO in Route Handler o Server Action (scrive cookie)
 export async function createJwt(user: AuthUser) {
     const token = jwt.sign(
-        { id_user: user.id_user },
+        { id: user.id },
         JWT_SECRET!,
         { algorithm: "HS256", expiresIn: jwtSeconds }
     );
@@ -92,14 +91,14 @@ export async function createJwt(user: AuthUser) {
     const refreshToken = randomUUID();
     const refreshHash = hash(refreshToken);
 
-    const data: RefreshData = { userId: user.id_user, used: false };
+    const data: RefreshData = { userId: user.id, used: false };
 
     // Salvo il refresh token + lo registro nell'indice dell'utente
     await redis
         .multi()
         .set(`refresh:${refreshHash}`, JSON.stringify(data), "EX", refreshSeconds)
-        .sadd(`user:${user.id_user}:refresh`, refreshHash)
-        .expire(`user:${user.id_user}:refresh`, refreshSeconds)
+        .sadd(`user:${user.id}:refresh`, refreshHash)
+        .expire(`user:${user.id}:refresh`, refreshSeconds)
         .exec();
 
     const cookieStore = await cookies();

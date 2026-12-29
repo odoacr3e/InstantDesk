@@ -1,5 +1,7 @@
 
+import { cache } from "react";
 import { prisma } from "./prisma";
+import { checkJwt } from "./auth";
 
 export async function getUserByEmail(email: string, password: string) {
 	const user = await prisma.users.findUnique({ where: { email: String(email) } });
@@ -31,3 +33,20 @@ export async function getApiKey(user_id: number) {
 	});
 	return key?.api_key;
 }
+
+export const getCurrentUser = cache(async () => {
+	const jwt = await checkJwt();
+	if (!jwt.ok)
+		return null;
+	const user = await prisma.users.findUnique({
+		select: {
+			nome: true,
+			cognome: true,
+			email: true,
+			agent_type: true
+		},
+		where: { id: jwt.user.id }
+	});
+	console.log("user:", user, "\n\n");
+	return (user);
+})

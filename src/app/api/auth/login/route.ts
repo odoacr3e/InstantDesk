@@ -2,6 +2,7 @@
 import { getUserByEmail } from "@/lib/query";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
+import { createJwt } from "@/lib/auth";
 
 
 export async function POST(req: NextRequest) {
@@ -16,6 +17,7 @@ export async function POST(req: NextRequest) {
 			return NextResponse.json(
 				{ error: "Invalid email or password" }, { status: 404 }
 			);
+		await createJwt({id: Number(user.id)});
 		const { password, api_key, ...safeUser } = user;
 		return NextResponse.json(
 			{ message: "Login successfully verified", user: { ...safeUser, id: safeUser.id.toString() } }, { status: 200 }

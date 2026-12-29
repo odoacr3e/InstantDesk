@@ -1,0 +1,104 @@
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    height: 64px;
+    padding: 0 28px;
+
+    background: linear-gradient(
+        145deg,
+        #202023 0%,
+        #18181B 55%,
+        #141416 100%
+    );
+
+    border-bottom: 1px solid rgba(255, 184, 46, 0.12);
+
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+
+    color: var(--primary);
+    text-decoration: none;
+
+    transition: opacity 0.2s ease;
+}
+
+.logo:hover {
+    opacity: 0.85;
+}
+
+.logo:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 6px 6px 6px 14px;
+
+    background: var(--input-background);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.user:hover {
+    border-color: var(--primary);
+    box-shadow: 0 5px 15px rgba(255, 184, 46, 0.12);
+}
+
+.email {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--foreground);
+
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.avatar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 32px;
+    height: 32px;
+
+    background: var(--primary);
+    color: #111111;
+
+    border-radius: 50%;
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+@media (max-width: 480px) {
+    .navbar {
+        padding: 0 16px;
+    }
+
+    .username {
+        display: none;   /* su mobile resta solo l'avatar */
+    }
+}
