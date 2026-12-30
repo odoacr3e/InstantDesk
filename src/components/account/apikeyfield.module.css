@@ -1,0 +1,63 @@
+
+.field {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    min-height: 40px;
+    padding: 10px 44px 10px 12px;
+
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+
+    cursor: default;
+}
+
+.value {
+    min-width: 0;
+
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    color: #71717A;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.eyeButton {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 4px;
+
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+
+    color: var(--text-secondary);
+    cursor: pointer;
+
+    transition: color 0.2s ease;
+}
+
+.eyeButton:hover {
+    color: var(--primary);
+}
+
+.eyeButton:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}

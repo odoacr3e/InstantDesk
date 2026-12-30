@@ -376,3 +376,35 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+.menuLink {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 10px 12px;
+
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--foreground);
+    text-decoration: none;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.menuLink:hover {
+    color: var(--primary);
+    background: rgba(255, 184, 46, 0.08);
+    border-color: rgba(255, 184, 46, 0.25);
+}
+
+.menuLink:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}

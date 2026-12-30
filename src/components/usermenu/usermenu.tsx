@@ -12,6 +12,7 @@ import {
     LogOut
 } from "lucide-react";
 import styles from "./usermenu.module.css";
+import Link from "next/link";
 
 type UserMenuProps = {
     email: string;
@@ -140,16 +141,20 @@ export default function UserMenu({
                     <div className={styles.divider} />
 
                     {/* Account */}
-                    <div className={styles.sectionTitle}>
+                   <div className={styles.sectionTitle}>
                         <Settings size={16} />
                         <span>Account</span>
                     </div>
 
-                    <div className={styles.accountInfo}>
+                    <Link
+                        href="/me"
+                        className={styles.menuLink}
+                        onClick={() => setIsOpen(false)}
+                    >
                         <UserRound size={15} />
-                        <span>Profilo personale</span>
-                    </div>
-
+                        <span>Il mio profilo</span>
+                    </Link>
+                    
                     <div className={styles.divider} />
 
                     {/* API Key */}
