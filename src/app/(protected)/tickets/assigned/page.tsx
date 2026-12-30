@@ -268,10 +268,12 @@ async function AssignedContent({ searchParams }: Props) {
             ));
         } catch (e) {
             console.error("Errore ticket assegnati:", e);
-            error =
-                e instanceof FreshdeskError && e.status === 401
-                    ? "La chiave API Freshdesk non è più valida."
-                    : "Impossibile recuperare i ticket da Freshdesk.";
+            if (e instanceof FreshdeskError && e.status === 401)
+                error = "La chiave API Freshdesk non è più valida.";
+            else if (e instanceof FreshdeskError && e.status === 429)
+                error = "Troppe richieste a Freshdesk. Riprova tra qualche minuto.";
+            else
+                error = "Impossibile recuperare i ticket da Freshdesk.";
         }
     }
 

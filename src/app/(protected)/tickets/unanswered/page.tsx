@@ -96,8 +96,15 @@ async function UnansweredContent() {
                     <p className={styles.subtitle}>
                         I ticket assegnati a te ancora da gestire in cui
                         l&apos;ultimo messaggio è del cliente, cioè non è stato
-                        inviato da assistenza@e-vt.it. Le note private non
-                        vengono considerate. I più vecchi sono in cima.
+                        inviato da{" "}
+                        <strong className={styles.highlight}>
+                            assistenza@e-vt.it
+                        </strong>
+                        .
+                        <br />
+                        Le note private e i messaggi generati dall&apos;unione di
+                        due ticket non vengono considerati. I più vecchi sono in
+                        cima.
                     </p>
                 </header>
 
