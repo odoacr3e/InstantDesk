@@ -1,10 +1,43 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import {
+    BadgeCheck,
+    Hash,
+    KeyRound,
+    Inbox,
+    MessageSquareReply,
+    StickyNote,
+    ArrowRight,
+} from "lucide-react";
+import LogoutButton from "@/components/account/logoutbutton";
 import { checkJwt } from "@/lib/auth";
 import { getUserProfile } from "@/lib/query";
 import Navbar from "@/components/navbar/navbar";
 import ApiKeyField from "@/components/account/apykeyfield";
 import styles from "./page.module.css";
+
+// Sezioni sotto il profilo: per ora segnaposto, da riempire con i dati reali
+const sections = [
+    {
+        title: "Assegnati a me",
+        description: "I ticket aperti o in attesa assegnati a te.",
+        href: "/tickets/assigned",
+        icon: Inbox,
+    },
+    {
+        title: "Da rispondere",
+        description: "I ticket ai quali non hai ancora risposto.",
+        href: "/tickets/unanswered",
+        icon: MessageSquareReply,
+    },
+    {
+        title: "Note in attesa",
+        description: "Le note a te dirette che aspettano una risposta.",
+        href: "/tickets/notes",
+        icon: StickyNote,
+    },
+];
 
 export default function MePage() {
     return (
@@ -21,38 +54,54 @@ async function MeContent() {
     const profile = await getUserProfile(auth.user.id);
     if (!profile) redirect("/login");
 
-    const fullName =
-        [profile.nome, profile.cognome].filter(Boolean).join(" ") || "—";
-
-    const rows = [
-        { label: "Nome completo", value: fullName },
-        { label: "Email", value: profile.email },
-        { label: "Tipo agente", value: profile.agentType ?? "—" },
-        { label: "ID agente Freshdesk", value: profile.freshdeskAgentId ?? "—" },
-    ];
+    const fullName = [profile.nome, profile.cognome].filter(Boolean).join(" ");
+    const displayName = fullName || profile.email;
+    const initial = displayName.charAt(0).toUpperCase();
+    const agentType = profile.agentType?.replace(/_/g, " ");
 
     return (
         <>
-            <Navbar />
+            <Navbar minimal />
 
             <main className={styles.container}>
-                <section className={styles.card}>
-                    <h1 className={styles.title}>Il mio profilo</h1>
-                    <p className={styles.subtitle}>
-                        Dati del tuo account e dell&apos;agente Freshdesk collegato.
-                    </p>
 
-                    <dl className={styles.list}>
-                        {rows.map(({ label, value }) => (
-                            <div key={label} className={styles.row}>
-                                <dt className={styles.label}>{label}</dt>
-                                <dd className={styles.value}>{value}</dd>
-                            </div>
-                        ))}
+                {/* ---------- Profilo ---------- */}
+                <section className={styles.profileCard}>
 
-                        <div className={styles.row}>
-                            <dt className={styles.label}>Chiave API Freshdesk</dt>
-                            <dd className={styles.value}>
+                    <div className={styles.identity}>
+                        <span className={styles.avatar} aria-hidden="true">
+                            {initial}
+                        </span>
+
+                        <div className={styles.identityText}>
+                            <h1 className={styles.name}>{displayName}</h1>
+                            <p className={styles.email}>{profile.email}</p>
+
+                            {agentType && (
+                                <span className={styles.badge}>{agentType}</span>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className={styles.vDivider} />
+
+                    <dl className={styles.infoGrid}>
+                        <div className={styles.infoItem}>
+                            <dt className={styles.infoLabel}>
+                                <Hash size={15} />
+                                <span>ID agente Freshdesk</span>
+                            </dt>
+                            <dd className={styles.infoValue}>
+                                {profile.freshdeskAgentId ?? "—"}
+                            </dd>
+                        </div>
+
+                        <div className={styles.infoItem}>
+                            <dt className={styles.infoLabel}>
+                                <KeyRound size={15} />
+                                <span>Chiave API Freshdesk</span>
+                            </dt>
+                            <dd className={styles.infoValue}>
                                 {profile.apiKey ? (
                                     <ApiKeyField apiKey={profile.apiKey} />
                                 ) : (
@@ -61,7 +110,32 @@ async function MeContent() {
                             </dd>
                         </div>
                     </dl>
+
                 </section>
+
+                {/* ---------- Sezioni ---------- */}
+               <div className={styles.sections}>
+                {sections.map(({ title, description, href, icon: Icon }) => (
+                    <Link key={href} href={href} className={styles.sectionCard}>
+                        <header className={styles.sectionHeader}>
+                            <Icon size={18} />
+                            <h2 className={styles.sectionTitle}>{title}</h2>
+                        </header>
+
+                        <p className={styles.sectionDescription}>{description}</p>
+
+                        <span className={styles.sectionLink}>
+                            Apri
+                            <ArrowRight size={16} />
+                        </span>
+                    </Link>
+                ))}
+            </div>
+
+            <div className={styles.actions}>
+                <LogoutButton />
+            </div>
+
             </main>
         </>
     );

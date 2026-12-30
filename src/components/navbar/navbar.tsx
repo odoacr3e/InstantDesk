@@ -5,7 +5,20 @@ import { redirect } from "next/navigation";
 import NavLinks from "./navlink";
 import UserMenu from "../usermenu/usermenu";
 
-export default async function Navbar() {
+type NavbarProps = {
+    minimal?: boolean;
+};
+
+export default async function Navbar({ minimal = false }: NavbarProps) {
+    if (minimal) {
+        return (
+            <header className={styles.navbar}>
+                <Link href="/" className={styles.logo}>
+                    InstantDesk
+                </Link>
+            </header>
+        );
+    }
     const user = await getCurrentUser();
     if (!user)
         redirect("/login");
