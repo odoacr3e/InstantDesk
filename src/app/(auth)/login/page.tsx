@@ -17,6 +17,8 @@ export default function Login() {
         setError("");
         const email = formData.get("email");
         const inputPassword = formData.get("password");
+        setPassword("");
+        setShowPassword(false);
         try {
             const res = await fetch("/api/auth/login", {
                 method: 'POST',
