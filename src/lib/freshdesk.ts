@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import redis from "./redis";
 
 export type FreshdeskTicket = {
@@ -107,6 +108,12 @@ export function ticketUrl(id: number) {
     return `https://${getDomain()}/a/tickets/${id}`;
 }
 
+// Pagina iniziale del portale Freshdesk (null se il dominio non è configurato)
+export function portalUrl() {
+    const domain = getDomain();
+    return domain ? `https://${domain}` : null;
+}
+
 // ---------- Assegnati a me (una pagina) ----------
 
 export async function getAssignedTickets(
@@ -140,18 +147,22 @@ export async function getAssignedTickets(
 }
 
 // ---------- Assegnati a me (tutte le pagine) ----------
+// cache(): nella stessa richiesta la ricerca parte una volta sola,
+// anche se la chiamano sia "Da rispondere" sia "Note in attesa".
 
-async function getAllAssignedTickets(apiKey: string, agentId: number) {
-    const first = await getAssignedTickets(apiKey, agentId, 1);
-    const pages = Math.min(Math.ceil(first.total / PAGE_SIZE), MAX_PAGES);
+const getAllAssignedTickets = cache(
+    async (apiKey: string, agentId: number): Promise<FreshdeskTicket[]> => {
+        const first = await getAssignedTickets(apiKey, agentId, 1);
+        const pages = Math.min(Math.ceil(first.total / PAGE_SIZE), MAX_PAGES);
 
-    const all = [...first.tickets];
-    for (let p = 2; p <= pages; p++) {
-        const next = await getAssignedTickets(apiKey, agentId, p);
-        all.push(...next.tickets);
+        const all = [...first.tickets];
+        for (let p = 2; p <= pages; p++) {
+            const next = await getAssignedTickets(apiKey, agentId, p);
+            all.push(...next.tickets);
+        }
+        return all;
     }
-    return all;
-}
+);
 
 // ---------- Conversazioni di un ticket ----------
 
@@ -272,7 +283,7 @@ function extractEmail(value: string) {
     return (match ? match[1] : value).trim().toLowerCase();
 }
 
-// Nota = solo nota privata. I messaggi pubblici (risposte, note pubbliche) non contano.
+// Nota = solo nota privata. I messaggi pubblici non contano.
 function isNote(c: Conversation) {
     return c.private;
 }

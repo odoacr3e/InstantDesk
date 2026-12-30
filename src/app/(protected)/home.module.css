@@ -1,0 +1,119 @@
+
+/* ---------- Contenitore ---------- */
+
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 36px 24px 56px;
+}
+
+/* ---------- Intestazione ---------- */
+
+.hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.title {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+
+    color: var(--foreground);
+}
+
+.subtitle {
+    margin-top: 6px;
+
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.portalButton {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 11px 18px;
+
+    background: rgba(255, 184, 46, 0.08);
+    border: 1px solid rgba(255, 184, 46, 0.3);
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary);
+    text-decoration: none;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.portalButton:hover {
+    background: rgba(255, 184, 46, 0.15);
+    border-color: rgba(255, 184, 46, 0.5);
+    transform: translateY(-1px);
+}
+
+.portalButton:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+/* ---------- Schede ---------- */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.notice {
+    padding: 28px;
+
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+
+    font-size: 14px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 640px) {
+    .container {
+        padding: 24px 16px 40px;
+    }
+
+    .title {
+        font-size: 24px;
+    }
+
+    .portalButton {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* ---------- Animazioni ridotte ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .portalButton {
+        transition: none;
+    }
+
+    .portalButton:hover {
+        transform: none;
+    }
+}
