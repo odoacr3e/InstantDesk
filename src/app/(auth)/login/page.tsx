@@ -72,7 +72,7 @@ export default function Login() {
                                 id="password"
                                 name="password"
                                 placeholder="Inserisci la password"
-                                autoComplete="new-password"
+                                autoComplete="current-password"
                                 required
                                 className={styles.input}
                                 value={password}

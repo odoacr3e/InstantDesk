@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
 		await createJwt({id: Number(user.id)});
 		const { password, api_key, ...safeUser } = user;
 		return NextResponse.json(
-			{ message: "Registration correctly ", user: { ...safeUser, id: safeUser.id.toString() } },
+			{ message: "Registration correctly ", user: { ...safeUser, id: Number(safeUser.id) } },
 			{ status: 200 }
 		)
 	} catch (error) {

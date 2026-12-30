@@ -111,6 +111,6 @@ export const getCurrentUser = cache(async () => {
 		},
 		where: { id: jwt.user.id }
 	});
-	console.log("user:", user, "\n\n");
+	// console.log("user:", user?.id);
 	return (user);
 })
