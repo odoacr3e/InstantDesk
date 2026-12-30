@@ -139,3 +139,18 @@ export async function getUserProfile(userId: number) {
 		apiKey: user.api_key ? decrypt(user.api_key) : null,
 	};
 }
+
+export async function getFreshdeskCredentials(userId: number) {
+    const user = await prisma.users.findUnique({
+        where: { id: BigInt(userId) },
+        select: { api_key: true, freshdesk_agent_id: true },
+    });
+
+    if (!user?.api_key || user.freshdesk_agent_id === null)
+        return null;
+
+    return {
+        apiKey: decrypt(user.api_key),
+        agentId: Number(user.freshdesk_agent_id), // BigInt → number, solo lato server
+    };
+}

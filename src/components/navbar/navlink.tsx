@@ -7,9 +7,9 @@ import { Inbox, MessageSquareReply, StickyNote } from "lucide-react";
 import styles from "./navbar.module.css";
 
 const links = [
-    { href: "/assigned",   label: "Assegnati a me", icon: Inbox },
-    { href: "/unanswered", label: "Da rispondere",  icon: MessageSquareReply },
-    { href: "/notes",      label: "Note in attesa", icon: StickyNote },
+    { href: "/tickets/assigned",   label: "Assegnati a me", icon: Inbox },
+    { href: "/tickets/unanswered", label: "Da rispondere",  icon: MessageSquareReply },
+    { href: "/tickets/notes",      label: "Note in attesa", icon: StickyNote },
 ];
 
 export default function NavLinks() {

@@ -1,0 +1,173 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { MessageSquareReply } from "lucide-react";
+import { checkJwt } from "@/lib/auth";
+import { getFreshdeskCredentials } from "@/lib/query";
+import {
+    getTicketsAwaitingReply,
+    ticketUrl,
+    FreshdeskError,
+    type WaitingTicket,
+} from "@/lib/freshdesk";
+import Navbar from "@/components/navbar/navbar";
+import styles from "../assigned/page.module.css"; // stessa grafica della pagina "Assegnati a me"
+
+const STATUS: Record<number, string> = {
+    2: "Aperto",
+    3: "In attesa",
+    6: "In attesa del cliente",
+    7: "In attesa di terzi",
+};
+
+const PRIORITY: Record<number, string> = {
+    1: "Bassa",
+    2: "Media",
+    3: "Alta",
+    4: "Urgente",
+};
+
+const dateFormat = new Intl.DateTimeFormat("it-IT", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: "Europe/Rome",
+});
+
+function daysAgo(iso: string) {
+    const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+    if (days <= 0) return "oggi";
+    if (days === 1) return "1 giorno fa";
+    return `${days} giorni fa`;
+}
+
+export default function UnansweredPage() {
+    return (
+        <Suspense fallback={null}>
+            <UnansweredContent />
+        </Suspense>
+    );
+}
+
+async function UnansweredContent() {
+    const auth = await checkJwt();
+    if (!auth.ok) redirect("/login");
+
+    const creds = await getFreshdeskCredentials(auth.user.id);
+
+    let tickets: WaitingTicket[] = [];
+    let error = "";
+
+    if (!creds) {
+        error = "Account Freshdesk non configurato.";
+    } else {
+        try {
+            tickets = await getTicketsAwaitingReply(creds.apiKey, creds.agentId);
+        } catch (e) {
+            console.error("Errore ticket da rispondere:", e);
+
+            if (e instanceof FreshdeskError && e.status === 401)
+                error = "La chiave API Freshdesk non è più valida.";
+            else if (e instanceof FreshdeskError && e.status === 429)
+                error = "Troppe richieste a Freshdesk. Riprova tra qualche minuto.";
+            else
+                error = "Impossibile recuperare i ticket da Freshdesk.";
+        }
+    }
+
+    return (
+        <>
+            <Navbar />
+
+            <main className={styles.container}>
+
+                {/* ---------- Intestazione ---------- */}
+                <header>
+                    <div className={styles.titleRow}>
+                        <MessageSquareReply size={24} />
+                        <h1 className={styles.title}>Da rispondere</h1>
+                        {!error && (
+                            <span
+                                className={styles.count}
+                                title="Numero di ticket in attesa di una tua risposta"
+                            >
+                                {tickets.length}
+                            </span>
+                        )}
+                    </div>
+                    <p className={styles.subtitle}>
+                        I ticket assegnati a te ancora da gestire in cui
+                        l&apos;ultimo messaggio è del cliente, cioè non è stato
+                        inviato da assistenza@e-vt.it. Le note private non
+                        vengono considerate. I più vecchi sono in cima.
+                    </p>
+                </header>
+
+                {/* ---------- Contenuto ---------- */}
+                {error ? (
+                    <p className={styles.error} role="alert">{error}</p>
+                ) : tickets.length === 0 ? (
+                    <p className={styles.empty}>
+                        Nessun ticket in attesa di una tua risposta.
+                    </p>
+                ) : (
+                    <>
+                        <div className={styles.listHeader} aria-hidden="true">
+                            <span title="Numero identificativo del ticket in Freshdesk">
+                                Ticket
+                            </span>
+                            <span title="Titolo del ticket">Oggetto</span>
+                            <span title="Stato: fase di lavorazione. Priorità: urgenza impostata sul ticket">
+                                Stato e priorità
+                            </span>
+                            <span
+                                className={styles.headerDate}
+                                title="Data e ora dell'ultimo messaggio del cliente"
+                            >
+                                Risposta del cliente
+                            </span>
+                        </div>
+
+                        <ul className={styles.list}>
+                            {tickets.map((t) => (
+                                <li key={t.id}>
+                                    <a
+                                        href={ticketUrl(t.id)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={styles.row}
+                                    >
+                                        <span className={styles.id}>#{t.id}</span>
+
+                                        <span className={styles.subject}>
+                                            {t.subject}
+                                        </span>
+
+                                        <span className={styles.meta}>
+                                            <span
+                                                className={`${styles.badge} ${styles[`status${t.status}`] ?? ""}`}
+                                            >
+                                                {STATUS[t.status] ?? `Stato ${t.status}`}
+                                            </span>
+                                            <span
+                                                className={`${styles.badge} ${styles[`priority${t.priority}`] ?? ""}`}
+                                            >
+                                                {PRIORITY[t.priority] ?? `Priorità ${t.priority}`}
+                                            </span>
+                                        </span>
+
+                                        <span className={styles.date}>
+                                            {dateFormat.format(new Date(t.customer_replied_at))}
+                                            <span className={styles.dateSub}>
+                                                {daysAgo(t.customer_replied_at)}
+                                            </span>
+                                        </span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </>
+                )}
+
+            </main>
+        </>
+    );
+}
