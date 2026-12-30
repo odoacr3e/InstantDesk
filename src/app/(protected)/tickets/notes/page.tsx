@@ -7,6 +7,7 @@ import {
     getTicketsWithPendingNotes,
     ticketUrl,
     FreshdeskError,
+    NOTES_SCAN_DAYS,
     type NoteTicket,
 } from "@/lib/freshdesk";
 import Navbar from "@/components/navbar/navbar";
@@ -108,13 +109,22 @@ async function NotesContent() {
                         )}
                     </div>
                     <p className={styles.subtitle}>
-                        I ticket ancora da gestire in cui un collega ha scritto
-                        una nota privata e dopo non hai più scritto nulla, né una
-                        risposta né una nota. Compaiono i ticket assegnati a te e
-                        quelli di altri in cui sei tra i destinatari della nota.
+                        I ticket assegnati a te ancora da gestire in cui
+                        l&apos;ultimo messaggio è del cliente, cioè non è stato
+                        inviato da{" "}
+                        <strong className={styles.highlight}>
+                            assistenza@e-vt.it
+                        </strong>
+                        .
                         <br />
-                        Le note generate dall&apos;unione di due ticket non
-                        vengono considerate. Le più recenti sono in cima.
+                        Le note private non vengono considerate. Un ticket unito
+                        a un altro dopo l&apos;ultimo messaggio del cliente non è
+                        considerato in attesa.
+                        <br/>
+                        Per i ticket di altri vengono controllati solo quelli aggiornati
+                        negli ultimi <strong className={styles.highlight}>{NOTES_SCAN_DAYS} giorni</strong>.
+                        <br/>
+                        I più recenti sono in cima.
                     </p>
                 </header>
 

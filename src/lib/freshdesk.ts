@@ -49,7 +49,7 @@ export const ACTIVE_STATUSES = [2, 3, 6, 7];
 
 // Note in attesa: oltre ai ticket assegnati a me, si controllano anche i ticket
 // aggiornati negli ultimi N giorni, per trovare le note in cui sono destinatario.
-const NOTES_SCAN_DAYS = Number(process.env.NOTES_SCAN_DAYS ?? 30);
+export const NOTES_SCAN_DAYS = Number(process.env.NOTES_SCAN_DAYS ?? 30);
 const NOTES_SCAN_MAX_TICKETS = Number(process.env.NOTES_SCAN_MAX_TICKETS ?? 150);
 
 // Sui ticket assegnati a me conta qualsiasi nota di un collega.

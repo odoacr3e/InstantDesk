@@ -7,6 +7,7 @@ import {
     getTicketsAwaitingReply,
     ticketUrl,
     FreshdeskError,
+    NOTES_SCAN_DAYS,
     type WaitingTicket,
 } from "@/lib/freshdesk";
 import Navbar from "@/components/navbar/navbar";
@@ -117,7 +118,12 @@ async function UnansweredContent() {
                         <br />
                         Le note private non vengono considerate. Un ticket unito
                         a un altro dopo l&apos;ultimo messaggio del cliente non è
-                        considerato in attesa. I più vecchi sono in cima.
+                        considerato in attesa.
+                        <br/>
+                        Per i ticket di altri vengono controllati solo quelli aggiornati
+                        negli ultimi <strong className={styles.highlight}>{NOTES_SCAN_DAYS} giorni</strong>.
+                        <br/>
+                        I più recenti sono in cima.
                     </p>
                 </header>
 
