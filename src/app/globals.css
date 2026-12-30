@@ -13,6 +13,31 @@
     --primary-hover: rgb(217, 154, 37);
 
     --text-secondary: #A1A1AA;
+
+        /* ---------- Stati dei ticket: colori base (l'unico punto da modificare) ---------- */
+    --status-open:             #c456ff; /* 2 · Aperto: giallo del tema */
+    --status-pending:          #e2df15;        /* 3 · In attesa: violetto */
+    --status-waiting-customer: #e87127;        /* 6 · In attesa del cliente: azzurro */
+    --status-waiting-third:    #479ff7;        /* 7 · In attesa di terzi: arancione */
+    --status-in-progress:      #34d399;        /* 8 · In lavorazione: verde */
+
+    /* Intensità di sfondo e bordo, uguali per tutti gli stati */
+    --status-bg-alpha:     10%;
+    --status-border-alpha: 30%;
+
+    /* ---------- Sfondi: derivati dai colori base ---------- */
+    --status-open-bg:             color-mix(in srgb, var(--status-open) var(--status-bg-alpha), transparent);
+    --status-pending-bg:          color-mix(in srgb, var(--status-pending) var(--status-bg-alpha), transparent);
+    --status-waiting-customer-bg: color-mix(in srgb, var(--status-waiting-customer) var(--status-bg-alpha), transparent);
+    --status-waiting-third-bg:    color-mix(in srgb, var(--status-waiting-third) var(--status-bg-alpha), transparent);
+    --status-in-progress-bg:      color-mix(in srgb, var(--status-in-progress) var(--status-bg-alpha), transparent);
+
+    /* ---------- Bordi: derivati dai colori base ---------- */
+    --status-open-border:             color-mix(in srgb, var(--status-open) var(--status-border-alpha), transparent);
+    --status-pending-border:          color-mix(in srgb, var(--status-pending) var(--status-border-alpha), transparent);
+    --status-waiting-customer-border: color-mix(in srgb, var(--status-waiting-customer) var(--status-border-alpha), transparent);
+    --status-waiting-third-border:    color-mix(in srgb, var(--status-waiting-third) var(--status-border-alpha), transparent);
+    --status-in-progress-border:      color-mix(in srgb, var(--status-in-progress) var(--status-border-alpha), transparent);
 }
 
 @theme inline {

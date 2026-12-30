@@ -170,10 +170,37 @@
     white-space: nowrap;
 }
 
-.status2 { color: #fbbf24; background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.25); }
-.status3 { color: #a78bfa; background: rgba(167, 139, 250, 0.1); border-color: rgba(167, 139, 250, 0.25); }
-.status6,
-.status7 { color: #60a5fa; background: rgba(96, 165, 250, 0.1); border-color: rgba(96, 165, 250, 0.25); }
+/* ---------- Colori degli stati (variabili in globals.css) ---------- */
+
+.status2 {
+    color: var(--status-open);
+    background: var(--status-open-bg);
+    border-color: var(--status-open-border);
+}
+
+.status3 {
+    color: var(--status-pending);
+    background: var(--status-pending-bg);
+    border-color: var(--status-pending-border);
+}
+
+.status6 {
+    color: var(--status-waiting-customer);
+    background: var(--status-waiting-customer-bg);
+    border-color: var(--status-waiting-customer-border);
+}
+
+.status7 {
+    color: var(--status-waiting-third);
+    background: var(--status-waiting-third-bg);
+    border-color: var(--status-waiting-third-border);
+}
+
+.status8 {
+    color: var(--status-in-progress);
+    background: var(--status-in-progress-bg);
+    border-color: var(--status-in-progress-border);
+}
 
 .priority2 { color: #60a5fa; background: rgba(96, 165, 250, 0.1); border-color: rgba(96, 165, 250, 0.25); }
 .priority3 { color: #fb923c; background: rgba(251, 146, 60, 0.1); border-color: rgba(251, 146, 60, 0.25); }

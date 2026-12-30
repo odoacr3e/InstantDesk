@@ -18,7 +18,8 @@ const STATUS: Record<number, string> = {
     3: "In attesa",
     6: "In attesa del cliente",
     7: "In attesa di terzi",
-};
+    8: "In lavorazione",
+};;
 
 const PRIORITY: Record<number, string> = {
     1: "Bassa",
@@ -67,6 +68,10 @@ async function NotesContent() {
                 creds.agentId,
                 creds.email
             );
+            tickets.sort(
+                (a, b) =>
+                    new Date(b.note_at).getTime() - new Date(a.note_at).getTime()
+            );
         } catch (e) {
             console.error("Errore note in attesa:", e);
 
@@ -109,7 +114,7 @@ async function NotesContent() {
                         quelli di altri in cui sei tra i destinatari della nota.
                         <br />
                         Le note generate dall&apos;unione di due ticket non
-                        vengono considerate. Le più vecchie sono in cima.
+                        vengono considerate. Le più recenti sono in cima.
                     </p>
                 </header>
 

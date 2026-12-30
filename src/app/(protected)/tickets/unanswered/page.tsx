@@ -18,7 +18,8 @@ const STATUS: Record<number, string> = {
     3: "In attesa",
     6: "In attesa del cliente",
     7: "In attesa di terzi",
-};
+    8: "In lavorazione",
+};;
 
 const PRIORITY: Record<number, string> = {
     1: "Bassa",
@@ -63,6 +64,13 @@ async function UnansweredContent() {
     } else {
         try {
             tickets = await getTicketsAwaitingReply(creds.apiKey, creds.agentId);
+
+            // Più recenti in cima
+            tickets.sort(
+                (a, b) =>
+                    new Date(b.customer_replied_at).getTime() -
+                    new Date(a.customer_replied_at).getTime()
+            );
         } catch (e) {
             console.error("Errore ticket da rispondere:", e);
 

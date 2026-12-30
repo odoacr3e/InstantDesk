@@ -21,6 +21,7 @@ const STATUS: Record<number, string> = {
     3: "In attesa",
     6: "In attesa del cliente",
     7: "In attesa di terzi",
+    8: "In lavorazione",
 };
 
 const PRIORITY: Record<number, string> = {
