@@ -18,10 +18,16 @@ export type WaitingTicket = FreshdeskTicket & {
 };
 
 export type NoteTicket = FreshdeskTicket & {
-    assigned_to_me: boolean;     // false = ticket di un collega in cui sei destinatario della nota
-    note_at: string;             // data dell'ultima nota di un collega
-    note_author: string | null;  // nome di chi l'ha scritta
-    note_preview: string;        // primi caratteri della nota
+    assigned_to_me: boolean; // false = ticket di un collega in cui sei destinatario della nota
+    note_at: string; // data dell'ultima nota di un collega
+    note_author: string | null; // nome di chi l'ha scritta
+    note_preview: string; // primi caratteri della nota
+};
+
+export type FreshdeskStatus = {
+    id: number;
+    label: string; // nome come lo vede l'agente, ad esempio "In lavorazione"
+    active: boolean; // false per Risolto (4) e Chiuso (5)
 };
 
 type Conversation = {
@@ -36,16 +42,18 @@ type Conversation = {
     support_email?: string | null;
     user_id?: number;
     body_text?: string | null; // testo del messaggio, senza HTML
-    body?: string | null;      // versione HTML, usata se body_text è vuoto
+    body?: string | null; // versione HTML, usata se body_text è vuoto
     created_at: string;
 };
 
 export const PAGE_SIZE = 30;
 export const MAX_PAGES = 10; // limite della ricerca Freshdesk
 
-// Stati "attivi": 2 = Aperto, 3 = In attesa, 6 = In attesa del cliente, 7 = In attesa di terzi.
+// Stati "attivi": 2 = Aperto, 3 = In attesa, 6 = In attesa del cliente,
+// 7 = In attesa di terzi, 8 = In lavorazione.
 // Risolto (4) e Chiuso (5) sono esclusi.
-export const ACTIVE_STATUSES = [2, 3, 6, 7];
+export const ACTIVE_STATUSES = [2, 3, 6, 7, 8];
+const CLOSED_STATUSES = [4, 5];
 
 // Note in attesa: oltre ai ticket assegnati a me, si controllano anche i ticket
 // aggiornati negli ultimi N giorni, per trovare le note in cui sono destinatario.
@@ -112,6 +120,54 @@ export function ticketUrl(id: number) {
 export function portalUrl() {
     const domain = getDomain();
     return domain ? `https://${domain}` : null;
+}
+
+// ---------- Stati dei ticket (letti da Freshdesk) ----------
+
+const STATUS_CACHE_TTL = 60 * 60; // gli stati cambiano di rado
+
+export async function getAllStatus(apiKey: string): Promise<FreshdeskStatus[]> {
+    const key = `fd:status:${getDomain()}`;
+
+    try {
+        const hit = await redis.get(key);
+        if (hit) return JSON.parse(hit) as FreshdeskStatus[];
+    } catch {
+        // Redis non raggiungibile: si continua senza cache
+    }
+
+    const res = await freshdeskFetch("/ticket_fields", apiKey);
+    if (!res.ok) throw new FreshdeskError(res.status);
+
+    const fields = (await res.json()) as { name: string; choices?: unknown }[];
+    const choices = fields.find((f) => f.name === "status")?.choices;
+
+    const statuses: FreshdeskStatus[] = [];
+
+    // Formato che ricordo: { "2": ["Open", "Open"], "8": ["In lavorazione", "..."] }
+    // dove il primo testo è il nome per l'agente.
+    if (choices && typeof choices === "object" && !Array.isArray(choices)) {
+        for (const [rawId, value] of Object.entries(choices as Record<string, unknown>)) {
+            const id = Number(rawId);
+            const label = Array.isArray(value) ? value[0] : value;
+
+            if (Number.isInteger(id) && typeof label === "string")
+                statuses.push({ id, label, active: !CLOSED_STATUSES.includes(id) });
+        }
+    }
+
+    if (statuses.length === 0)
+        throw new Error("Stati non trovati nella risposta di ticket_fields");
+
+    statuses.sort((a, b) => a.id - b.id);
+
+    try {
+        await redis.set(key, JSON.stringify(statuses), "EX", STATUS_CACHE_TTL);
+    } catch {
+        // la cache è solo un'ottimizzazione
+    }
+
+    return statuses;
 }
 
 // ---------- Assegnati a me (una pagina) ----------
@@ -194,7 +250,7 @@ async function getConversations(
 // la chiave contiene entrambi, quindi un ticket modificato viene riletto da solo.
 
 const CONV_CACHE_TTL = 60 * 60; // secondi: rete di sicurezza
-const TEXT_LIMIT = 2000;        // caratteri di testo salvati per messaggio
+const TEXT_LIMIT = 2000; // caratteri di testo salvati per messaggio
 
 function slimConversation(c: Conversation): Conversation {
     return {
@@ -277,7 +333,7 @@ function byDate(a: Conversation, b: Conversation) {
     return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
 }
 
-// "Nome Cognome" <mail@dominio.it>  →  mail@dominio.it
+// "Nome Cognome" <mail@dominio.it> → mail@dominio.it
 function extractEmail(value: string) {
     const match = value.match(/<([^>]+)>/);
     return (match ? match[1] : value).trim().toLowerCase();
@@ -424,9 +480,9 @@ async function getRecentActiveTickets(apiKey: string): Promise<FreshdeskTicket[]
 type NoteCheck = {
     ticket: FreshdeskTicket;
     assignedToMe: boolean;
-    reason: string;      // "ok" oppure il motivo per cui il ticket è escluso
+    reason: string; // "ok" oppure il motivo per cui il ticket è escluso
     note?: Conversation;
-    sample?: unknown;    // solo per il debug
+    sample?: unknown; // solo per il debug
 };
 
 export async function getTicketsWithPendingNotes(
