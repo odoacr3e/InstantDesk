@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { StickyNote } from "lucide-react";
@@ -11,6 +10,7 @@ import {
     type NoteTicket,
 } from "@/lib/freshdesk";
 import Navbar from "@/components/navbar/navbar";
+import ApiKeyModal from "@/components/auth/apikeymodal";
 import styles from "../assigned/page.module.css"; // stessa grafica delle altre pagine
 
 const STATUS: Record<number, string> = {
@@ -56,6 +56,7 @@ async function NotesContent() {
 
     let tickets: NoteTicket[] = [];
     let error = "";
+    let invalidKey = false; // chiave API rifiutata da Freshdesk (401)
 
     if (!creds) {
         error = "Account Freshdesk non configurato.";
@@ -69,9 +70,10 @@ async function NotesContent() {
         } catch (e) {
             console.error("Errore note in attesa:", e);
 
-            if (e instanceof FreshdeskError && e.status === 401)
+            if (e instanceof FreshdeskError && e.status === 401) {
+                invalidKey = true;
                 error = "La chiave API Freshdesk non è più valida.";
-            else if (e instanceof FreshdeskError && e.status === 429)
+            } else if (e instanceof FreshdeskError && e.status === 429)
                 error = "Troppe richieste a Freshdesk. Riprova tra qualche minuto.";
             else
                 error = "Impossibile recuperare i ticket da Freshdesk.";
@@ -81,6 +83,8 @@ async function NotesContent() {
     return (
         <>
             <Navbar />
+
+            {invalidKey && <ApiKeyModal reconnect />}
 
             <main className={styles.container}>
 
@@ -100,10 +104,9 @@ async function NotesContent() {
                     </div>
                     <p className={styles.subtitle}>
                         I ticket ancora da gestire in cui un collega ha scritto
-                        una nota, pubblica o privata, e dopo non hai più scritto
-                        nulla, né una risposta né una nota. Compaiono i ticket
-                        assegnati a te e quelli di altri in cui sei tra i
-                        destinatari della nota.
+                        una nota privata e dopo non hai più scritto nulla, né una
+                        risposta né una nota. Compaiono i ticket assegnati a te e
+                        quelli di altri in cui sei tra i destinatari della nota.
                         <br />
                         Le note generate dall&apos;unione di due ticket non
                         vengono considerate. Le più vecchie sono in cima.

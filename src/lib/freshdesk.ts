@@ -17,7 +17,7 @@ export type WaitingTicket = FreshdeskTicket & {
 };
 
 export type NoteTicket = FreshdeskTicket & {
-    assigned_to_me: boolean;
+    assigned_to_me: boolean;     // false = ticket di un collega in cui sei destinatario della nota
     note_at: string;             // data dell'ultima nota di un collega
     note_author: string | null;  // nome di chi l'ha scritta
     note_preview: string;        // primi caratteri della nota
@@ -45,15 +45,15 @@ export const MAX_PAGES = 10; // limite della ricerca Freshdesk
 // Stati "attivi": 2 = Aperto, 3 = In attesa, 6 = In attesa del cliente, 7 = In attesa di terzi.
 // Risolto (4) e Chiuso (5) sono esclusi.
 export const ACTIVE_STATUSES = [2, 3, 6, 7];
+
 // Note in attesa: oltre ai ticket assegnati a me, si controllano anche i ticket
 // aggiornati negli ultimi N giorni, per trovare le note in cui sono destinatario.
-const NOTES_SCAN_DAYS = Number(process.env.NOTES_SCAN_DAYS ?? 7);
-const NOTES_SCAN_MAX_TICKETS = 80;
+const NOTES_SCAN_DAYS = Number(process.env.NOTES_SCAN_DAYS ?? 30);
+const NOTES_SCAN_MAX_TICKETS = Number(process.env.NOTES_SCAN_MAX_TICKETS ?? 150);
 
 // Sui ticket assegnati a me conta qualsiasi nota di un collega.
 // Metti true per richiedere che io sia tra i destinatari anche lì.
 const ASSIGNED_NEEDS_RECIPIENT = false;
-
 
 // Indirizzo con cui rispondiamo noi: i messaggi inviati da qui NON sono del cliente
 const SUPPORT_EMAIL = (
@@ -72,6 +72,8 @@ function getDomain() {
         .replace(/^https?:\/\//i, "")
         .replace(/\/.*$/, "");
 }
+
+// ---------- Richieste a Freshdesk (con nuovo tentativo sul 429) ----------
 
 const MAX_RETRIES = 2;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -178,7 +180,7 @@ async function getConversations(
 
 // ---------- Cache delle conversazioni ----------
 // Le conversazioni di un ticket cambiano solo quando cambia updated_at:
-// la chiave le contiene entrambi, quindi un ticket modificato viene riletto da solo.
+// la chiave contiene entrambi, quindi un ticket modificato viene riletto da solo.
 
 const CONV_CACHE_TTL = 60 * 60; // secondi: rete di sicurezza
 const TEXT_LIMIT = 2000;        // caratteri di testo salvati per messaggio
@@ -270,9 +272,9 @@ function extractEmail(value: string) {
     return (match ? match[1] : value).trim().toLowerCase();
 }
 
-// Nota = nota privata oppure nota pubblica (source 2). Le risposte ai clienti non contano.
+// Nota = solo nota privata. I messaggi pubblici (risposte, note pubbliche) non contano.
 function isNote(c: Conversation) {
-    return c.private || c.source === 2;
+    return c.private;
 }
 
 // Sono tra i destinatari? Guardo to/cc/bcc e, per le menzioni, anche il testo della nota.
@@ -368,7 +370,7 @@ export async function getTicketsAwaitingReply(
         ); // i più vecchi prima
 }
 
-// ---------- Note in attesa: nota di un collega senza mia risposta ----------
+// ---------- Note in attesa: nota privata di un collega senza mia risposta ----------
 
 async function getAgentName(apiKey: string, id: number): Promise<string | null> {
     try {
@@ -408,6 +410,14 @@ async function getRecentActiveTickets(apiKey: string): Promise<FreshdeskTicket[]
     return found.slice(0, NOTES_SCAN_MAX_TICKETS);
 }
 
+type NoteCheck = {
+    ticket: FreshdeskTicket;
+    assignedToMe: boolean;
+    reason: string;      // "ok" oppure il motivo per cui il ticket è escluso
+    note?: Conversation;
+    sample?: unknown;    // solo per il debug
+};
+
 export async function getTicketsWithPendingNotes(
     apiKey: string,
     agentId: number,
@@ -426,59 +436,110 @@ export async function getTicketsWithPendingNotes(
     const unique = new Map<number, FreshdeskTicket>();
     for (const t of [...recent, ...assigned]) unique.set(t.id, t);
 
-    const checked = await mapLimit([...unique.values()], 5, async (t) => {
-        const all = await getConversationsCached(apiKey, t);
-        const assignedToMe = assignedIds.has(t.id);
+    const checked: NoteCheck[] = await mapLimit(
+        [...unique.values()],
+        5,
+        async (t): Promise<NoteCheck> => {
+            const all = await getConversationsCached(apiKey, t);
+            const assignedToMe = assignedIds.has(t.id);
 
-        // Debug temporaneo (togli DEBUG_NOTES dal .env.local a test finiti)
-        if (process.env.DEBUG_NOTES === String(t.id)) {
-            console.log(
-                `DEBUG NOTE #${t.id}`,
-                all.map((c) => ({
-                    private: c.private,
-                    source: c.source,
-                    user_id: c.user_id,
-                    to: c.to_emails,
-                    cc: c.cc_emails,
-                    bcc: c.bcc_emails,
-                    at: c.created_at,
-                    merge: isMergeArtifact(c),
-                    addressed: isAddressedTo(c, me),
-                    text: conversationText(c).slice(0, 80),
-                }))
+            // Debug di un singolo ticket (DEBUG_NOTES=<id>)
+            if (process.env.DEBUG_NOTES === String(t.id)) {
+                console.log(
+                    `DEBUG NOTE #${t.id}`,
+                    all.map((c) => ({
+                        private: c.private,
+                        user_id: c.user_id,
+                        to: c.to_emails,
+                        cc: c.cc_emails,
+                        bcc: c.bcc_emails,
+                        at: c.created_at,
+                        merge: isMergeArtifact(c),
+                        addressed: isAddressedTo(c, me),
+                        text: conversationText(c).slice(0, 80),
+                    }))
+                );
+            }
+
+            // Note private di colleghi, escluse quelle di unione
+            const foreign = all
+                .filter(
+                    (c) =>
+                        isNote(c) &&
+                        !isMergeArtifact(c) &&
+                        c.user_id !== agentId
+                )
+                .sort(byDate);
+
+            if (foreign.length === 0)
+                return { ticket: t, assignedToMe, reason: "nessuna nota di colleghi" };
+
+            // Quali mi riguardano?
+            const relevant = foreign.filter(
+                (c) =>
+                    (assignedToMe && !ASSIGNED_NEEDS_RECIPIENT) ||
+                    isAddressedTo(c, me)
             );
+
+            const lastNote = relevant[relevant.length - 1];
+
+            if (!lastNote) {
+                const last = foreign[foreign.length - 1];
+                return {
+                    ticket: t,
+                    assignedToMe,
+                    reason: "nota non indirizzata a me",
+                    sample: {
+                        author: last.user_id,
+                        to: last.to_emails,
+                        cc: last.cc_emails,
+                        bcc: last.bcc_emails,
+                        at: last.created_at,
+                    },
+                };
+            }
+
+            // Ho scritto qualcosa (risposta o nota) dopo la nota?
+            const noteTime = new Date(lastNote.created_at).getTime();
+            const replied = all.some(
+                (c) =>
+                    c.user_id === agentId &&
+                    new Date(c.created_at).getTime() > noteTime
+            );
+
+            if (replied)
+                return { ticket: t, assignedToMe, reason: "ho scritto dopo la nota" };
+
+            return { ticket: t, assignedToMe, reason: "ok", note: lastNote };
+        }
+    );
+
+    // Riepilogo (DEBUG_NOTES=all): perché i ticket vengono scartati
+    if (process.env.DEBUG_NOTES === "all") {
+        const counts: Record<string, number> = {};
+        for (const x of checked) {
+            const key = `${x.assignedToMe ? "assegnato a me" : "di altri"} · ${x.reason}`;
+            counts[key] = (counts[key] ?? 0) + 1;
         }
 
-        // Note di altri (non mie, non di unione) che mi riguardano
-        const notes = all
-            .filter(
-                (c) =>
-                    isNote(c) &&
-                    !isMergeArtifact(c) &&
-                    c.user_id !== agentId &&
-                    ((assignedToMe && !ASSIGNED_NEEDS_RECIPIENT) ||
-                        isAddressedTo(c, me))
-            )
-            .sort(byDate);
-
-        const lastNote = notes[notes.length - 1];
-        if (!lastNote) return null;
-
-        // Ho scritto qualcosa (risposta o nota) dopo la nota?
-        const noteTime = new Date(lastNote.created_at).getTime();
-        const replied = all.some(
-            (c) =>
-                c.user_id === agentId &&
-                new Date(c.created_at).getTime() > noteTime
+        console.log(
+            `DEBUG NOTE riepilogo: ${checked.length} ticket controllati ` +
+                `(${recent.length} recenti, ${assigned.length} assegnati)`,
+            counts
         );
-        if (replied) return null;
 
-        return { ticket: t, note: lastNote, assignedToMe };
-    });
+        console.log(
+            "DEBUG NOTE non indirizzate a me:",
+            checked
+                .filter((x) => x.sample)
+                .slice(0, 10)
+                .map((x) => ({ id: x.ticket.id, ...(x.sample as object) }))
+        );
+    }
 
     const found = checked.filter(
-        (x): x is { ticket: FreshdeskTicket; note: Conversation; assignedToMe: boolean } =>
-            x !== null
+        (x): x is NoteCheck & { note: Conversation } =>
+            x.reason === "ok" && !!x.note
     );
 
     // Nome degli autori delle note (una richiesta per autore)

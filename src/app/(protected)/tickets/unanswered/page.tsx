@@ -10,6 +10,7 @@ import {
     type WaitingTicket,
 } from "@/lib/freshdesk";
 import Navbar from "@/components/navbar/navbar";
+import ApiKeyModal from "@/components/auth/apikeymodal";
 import styles from "../assigned/page.module.css"; // stessa grafica della pagina "Assegnati a me"
 
 const STATUS: Record<number, string> = {
@@ -55,6 +56,7 @@ async function UnansweredContent() {
 
     let tickets: WaitingTicket[] = [];
     let error = "";
+    let invalidKey = false; // chiave API rifiutata da Freshdesk (401)
 
     if (!creds) {
         error = "Account Freshdesk non configurato.";
@@ -64,9 +66,10 @@ async function UnansweredContent() {
         } catch (e) {
             console.error("Errore ticket da rispondere:", e);
 
-            if (e instanceof FreshdeskError && e.status === 401)
+            if (e instanceof FreshdeskError && e.status === 401) {
+                invalidKey = true;
                 error = "La chiave API Freshdesk non è più valida.";
-            else if (e instanceof FreshdeskError && e.status === 429)
+            } else if (e instanceof FreshdeskError && e.status === 429)
                 error = "Troppe richieste a Freshdesk. Riprova tra qualche minuto.";
             else
                 error = "Impossibile recuperare i ticket da Freshdesk.";
@@ -76,6 +79,8 @@ async function UnansweredContent() {
     return (
         <>
             <Navbar />
+
+            {invalidKey && <ApiKeyModal reconnect />}
 
             <main className={styles.container}>
 
@@ -102,9 +107,9 @@ async function UnansweredContent() {
                         </strong>
                         .
                         <br />
-                        Le note private e i messaggi generati dall&apos;unione di
-                        due ticket non vengono considerati. I più vecchi sono in
-                        cima.
+                        Le note private non vengono considerate. Un ticket unito
+                        a un altro dopo l&apos;ultimo messaggio del cliente non è
+                        considerato in attesa. I più vecchi sono in cima.
                     </p>
                 </header>
 
