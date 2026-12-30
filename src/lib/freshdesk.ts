@@ -75,16 +75,6 @@ export class FreshdeskError extends Error {
     }
 }
 
-// true se l'errore è l'interruzione che Next.js genera quando finisce il prerender.
-// Non è un errore vero: va rilanciato, non gestito.
-export function isPrerenderAbort(e: unknown) {
-    return (
-        typeof e === "object" &&
-        e !== null &&
-        (e as { digest?: unknown }).digest === "HANGING_PROMISE_REJECTION"
-    );
-}
-
 function getDomain() {
     return process.env.FRESHDESK_DOMAIN
         ?.trim()
